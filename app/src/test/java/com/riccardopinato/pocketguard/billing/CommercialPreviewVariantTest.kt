@@ -5,8 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Variant-specific entitlement contract. Both debug and release unit-test tasks
- * must execute this test; a debug-only run would not protect the shipping AAB.
+ * Debug variant entitlement contract. Release is statically guarded in CI
+ * because this project's current Gradle setup does not expose testReleaseUnitTest.
  */
 class CommercialPreviewVariantTest {
     @Test
