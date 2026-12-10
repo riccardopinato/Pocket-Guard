@@ -40,8 +40,8 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Unit tests
-        run: gradle :app:testDebugUnitTest --stacktrace
+      - name: Unit tests for debug and release variants
+        run: gradle :app:testDebugUnitTest :app:testReleaseUnitTest --stacktrace
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace
