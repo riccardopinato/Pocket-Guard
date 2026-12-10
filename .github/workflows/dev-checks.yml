@@ -40,8 +40,10 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Unit tests
+      - name: Unit tests for debug
         run: gradle :app:testDebugUnitTest --stacktrace
+      - name: Verify release Pro-preview is disabled in Gradle source
+        run: python3 -m unittest discover -s scripts -p 'test_release_preview_contract.py'
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace

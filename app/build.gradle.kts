@@ -25,7 +25,6 @@ android {
         versionCode = 8
         versionName = "0.5.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("boolean", "PRELAUNCH_PRO_PREVIEW", "true")
     }
 
     signingConfigs {
@@ -40,7 +39,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Keep the historical sideload QA preview, never distribute this variant.
+            buildConfigField("boolean", "PRELAUNCH_PRO_PREVIEW", "true")
+        }
         release {
+            // Production builds must never bypass the Play Billing entitlement.
+            buildConfigField("boolean", "PRELAUNCH_PRO_PREVIEW", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             if (hasReleaseSigning) {
