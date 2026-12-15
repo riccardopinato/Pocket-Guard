@@ -11,11 +11,14 @@ import org.junit.Test
 class CommercialPreviewVariantTest {
     @Test
     fun proPreviewIsNeverEnabledForReleaseVariant() {
-        val expected = BuildConfig.BUILD_TYPE == "debug"
+        val expected = System.getProperty("pockara.expectedPreview", "false").toBoolean()
         assertEquals(
             "PRELAUNCH_PRO_PREVIEW must be debug-only, not a shipping entitlement",
             expected,
             BuildConfig.PRELAUNCH_PRO_PREVIEW
         )
+        if (BuildConfig.PRELAUNCH_PRO_PREVIEW) {
+            assertEquals("debug", BuildConfig.BUILD_TYPE)
+        }
     }
 }
