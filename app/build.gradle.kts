@@ -40,8 +40,9 @@ android {
 
     buildTypes {
         debug {
-            // Keep the historical sideload QA preview, never distribute this variant.
-            buildConfigField("boolean", "PRELAUNCH_PRO_PREVIEW", "true")
+            // Explicit QA opt-in only; ordinary debug builds exercise Free/Billing.
+            val preview = providers.gradleProperty("pockaraProPreview").orNull == "true"
+            buildConfigField("boolean", "PRELAUNCH_PRO_PREVIEW", preview.toString())
         }
         release {
             // Production builds must never bypass the Play Billing entitlement.
@@ -63,6 +64,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+
+    testOptions {
+        unitTests.all {
+            it.systemProperty("pockara.expectedPreview",
+                (providers.gradleProperty("pockaraProPreview").orNull == "true").toString())
+        }
+    }
 
     buildFeatures {
         compose = true

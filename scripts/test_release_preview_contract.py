@@ -15,7 +15,8 @@ class ReleasePreviewTests(unittest.TestCase):
         build_types = source.split("buildTypes {", 1)[1].split("compileOptions {", 1)[0]
         debug = build_types.split("debug {", 1)[1].split("release {", 1)[0]
         release = build_types.split("release {", 1)[1]
-        self.assertRegex(debug, r'buildConfigField\("boolean",\s*"PRELAUNCH_PRO_PREVIEW",\s*"true"\)')
+        self.assertIn('providers.gradleProperty("pockaraProPreview").orNull == "true"', debug)
+        self.assertRegex(debug, r'buildConfigField\("boolean",\s*"PRELAUNCH_PRO_PREVIEW",\s*preview\.toString\(\)\)')
         self.assertRegex(release, r'buildConfigField\("boolean",\s*"PRELAUNCH_PRO_PREVIEW",\s*"false"\)')
         self.assertEqual(source.count('buildConfigField("boolean", "PRELAUNCH_PRO_PREVIEW"'), 2)
         billing = (ROOT / "app/src/main/java/com/riccardopinato/pocketguard/billing/BillingRepository.kt").read_text(encoding="utf-8")
