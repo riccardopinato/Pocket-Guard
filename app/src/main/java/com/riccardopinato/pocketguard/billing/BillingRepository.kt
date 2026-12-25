@@ -24,9 +24,36 @@ data class BillingUiState(
     val isPreview: Boolean = BuildConfig.PRELAUNCH_PRO_PREVIEW,
     val isReady: Boolean = false,
     val isPending: Boolean = false,
+    val isOfferLoading: Boolean = true,
     val priceText: String? = null,
+    val offerMessage: String? = null,
     val message: String? = null
-)
+) {
+    val canPurchase: Boolean
+        get() = !isPro && !isPreview && !isPending && isReady &&
+            !isOfferLoading && !priceText.isNullOrBlank()
+
+    internal fun withOffer(offer: AvailableBillingOffer?, unavailableMessage: String?): BillingUiState =
+        copy(
+            priceText = offer?.price,
+            isOfferLoading = false,
+            offerMessage = if (offer == null) unavailableMessage else null
+        )
+}
+
+internal data class AvailableBillingOffer(val token: String, val price: String) {
+    companion object {
+        fun from(token: String?, price: String?): AvailableBillingOffer? =
+            if (token.isNullOrBlank() || price.isNullOrBlank()) null
+            else AvailableBillingOffer(token, price)
+    }
+}
+
+internal class OfferRequestSequence {
+    private var generation = 0L
+    fun next(): Long = ++generation
+    fun isCurrent(request: Long): Boolean = request == generation
+}
 
 class BillingRepository(
     private val context: Context
@@ -45,6 +72,8 @@ class BillingRepository(
     )
     val state: StateFlow<BillingUiState> = _state.asStateFlow()
 
+    private val offerLock = Any()
+    private val offerRequests = OfferRequestSequence()
     private var productDetails: ProductDetails? = null
     private var offerToken: String? = null
 
@@ -81,10 +110,13 @@ class BillingRepository(
             return
         }
 
-        val details = productDetails
-        val token = offerToken
+        if (_state.value.isPro || _state.value.isPending) return
 
-        if (!billingClient.isReady || details == null || token.isNullOrBlank()) {
+        val (details, token, canPurchase) = synchronized(offerLock) {
+            Triple(productDetails, offerToken, _state.value.canPurchase)
+        }
+
+        if (!canPurchase || !billingClient.isReady || details == null || token.isNullOrBlank()) {
             _state.value =
                 _state.value.copy(
                     message = "Acquisto non disponibile. Riprova tra poco."
@@ -164,23 +196,38 @@ class BillingRepository(
                         queryProducts()
                         queryPurchases()
                     } else {
-                        _state.value =
-                            _state.value.copy(
-                                isReady = false,
-                                message = userMessage(billingResult)
-                            )
+                        synchronized(offerLock) {
+                            offerRequests.next()
+                            productDetails = null
+                            offerToken = null
+                            _state.value =
+                                _state.value.copy(isReady = false)
+                                    .withOffer(null, userMessage(billingResult))
+                        }
                     }
                 }
 
                 override fun onBillingServiceDisconnected() {
-                    _state.value =
-                        _state.value.copy(isReady = false)
+                    synchronized(offerLock) {
+                        offerRequests.next()
+                        productDetails = null
+                        offerToken = null
+                        _state.value =
+                            _state.value.copy(isReady = false).withOffer(null, null)
+                    }
                 }
             }
         )
     }
 
     private fun queryProducts() {
+        val request = synchronized(offerLock) {
+            val next = offerRequests.next()
+            productDetails = null
+            offerToken = null
+            _state.value = _state.value.copy(priceText = null, isOfferLoading = true, offerMessage = null)
+            next
+        }
         val product =
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(PRODUCT_PRO_LIFETIME)
@@ -196,34 +243,39 @@ class BillingRepository(
                 billingResult,
                 queryResult ->
 
-            if (
-                billingResult.responseCode !=
-                BillingClient.BillingResponseCode.OK
-            ) {
+            synchronized(offerLock) {
+                if (!offerRequests.isCurrent(request) || !billingClient.isReady) {
+                    return@synchronized
+                }
+                if (
+                    billingResult.responseCode !=
+                    BillingClient.BillingResponseCode.OK
+                ) {
+                    productDetails = null
+                    offerToken = null
+                    _state.value = _state.value.withOffer(null, userMessage(billingResult))
+                    return@synchronized
+                }
+    
+                val details =
+                    queryResult.productDetailsList
+                        .firstOrNull { it.productId == PRODUCT_PRO_LIFETIME }
+    
+                val offer =
+                    details
+                        ?.oneTimePurchaseOfferDetailsList
+                        ?.minByOrNull { it.priceAmountMicros }
+    
+                val available = AvailableBillingOffer.from(offer?.offerToken, offer?.formattedPrice)
+                productDetails = if (available == null) null else details
+                offerToken = available?.token
+    
                 _state.value =
-                    _state.value.copy(
-                        message = userMessage(billingResult)
+                    _state.value.copy(isReady = true).withOffer(
+                        available,
+                        "Pockara Pro non è disponibile al momento. Riprova."
                     )
-                return@queryProductDetailsAsync
             }
-
-            val details =
-                queryResult.productDetailsList
-                    .firstOrNull { it.productId == PRODUCT_PRO_LIFETIME }
-
-            val offer =
-                details
-                    ?.oneTimePurchaseOfferDetailsList
-                    ?.minByOrNull { it.priceAmountMicros }
-
-            productDetails = details
-            offerToken = offer?.offerToken
-
-            _state.value =
-                _state.value.copy(
-                    priceText = offer?.formattedPrice,
-                    isReady = true
-                )
         }
     }
 

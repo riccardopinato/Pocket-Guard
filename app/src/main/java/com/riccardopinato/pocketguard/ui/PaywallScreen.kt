@@ -60,13 +60,16 @@ fun PaywallScreen(
         if (!billing.isPro) {
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                enabled = billing.isReady && billing.priceText != null,
+                enabled = billing.canPurchase,
                 onClick = onBuy
             ) {
                 Text(
-                    billing.priceText?.let {
-                        "Sblocca Pro Lifetime • $it"
-                    } ?: "Caricamento prezzo…",
+                    when {
+                        billing.isPending -> "Pagamento in attesa di conferma"
+                        billing.isOfferLoading -> "Caricamento prezzo…"
+                        billing.canPurchase -> "Sblocca Pro Lifetime • ${billing.priceText}"
+                        else -> "Prezzo non disponibile"
+                    },
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -87,6 +90,10 @@ fun PaywallScreen(
             onClick = onRestore
         ) {
             Text("Ripristina acquisto")
+        }
+
+        billing.offerMessage?.let {
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         billing.message?.let {

@@ -26,7 +26,7 @@ Current product line:
 Google Play one-time product:
 - `pro_lifetime`
 
-The current pre-launch build keeps `PRELAUNCH_PRO_PREVIEW=true` so sideload QA can test all Pro features before the Play product is configured.
+The Pro preview is explicitly opt-in for debug QA builds only; release builds keep `PRELAUNCH_PRO_PREVIEW=false` and do not grant Pro preview entitlement.
 
 See:
 - `docs/MONETIZATION.txt`
