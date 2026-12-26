@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sensitivity_advice_low">Low: requires stronger detection signals than Normal; extraction may be missed.</string>
+    <string name="sensitivity_advice_normal">Normal: the intermediate setting. Compare ordinary movements with deliberate removal.</string>
+    <string name="sensitivity_advice_high">High: reacts to weaker detection signals; ordinary movements may trigger checks.</string>
+    <string name="sensitivity_advice_unsupported">Required hardware is unavailable for this mode. Sensitivity cannot compensate for missing sensors.</string>
+    <string name="sensitivity_advice_no_profile">No usable saved calibration for this mode. Calibrate safely while disarmed before evaluating sensitivity.</string>
+    <string name="sensitivity_advice_saved_profile">A saved calibration is available. It does not establish detection reliability on this device.</string>
+    <string name="sensitivity_advice_limitations">This is guidance only. No setting is changed automatically. Test on your device in a safe environment; false alarms and missed detections remain possible.</string>
+</resources>

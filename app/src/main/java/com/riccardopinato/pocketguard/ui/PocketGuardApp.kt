@@ -102,6 +102,7 @@ fun PocketGuardApp(
                         contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
                         settings = settings,
                         capabilities = viewModel.capabilities,
+                        calibration = calibration,
                         isPro = billing.isPro,
                         onMode = viewModel::setMode,
                         onJourney = viewModel::setJourney,

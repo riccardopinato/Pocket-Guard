@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sensitivity_advice_low">Bassa: richiede segnali di rilevamento più forti di Normale; un prelievo potrebbe sfuggire.</string>
+    <string name="sensitivity_advice_normal">Normale: impostazione intermedia. Confronta i movimenti abituali con un prelievo intenzionale.</string>
+    <string name="sensitivity_advice_high">Alta: reagisce a segnali di rilevamento più deboli; i movimenti abituali potrebbero attivare i controlli.</string>
+    <string name="sensitivity_advice_unsupported">Sensori necessari non disponibili per questa modalità. La sensibilità non può compensare i sensori mancanti.</string>
+    <string name="sensitivity_advice_no_profile">Nessuna calibrazione salvata utilizzabile per questa modalità. Calibra in sicurezza ad allarme disattivato prima di valutare la sensibilità.</string>
+    <string name="sensitivity_advice_saved_profile">È disponibile una calibrazione salvata. Non dimostra l’affidabilità del rilevamento su questo dispositivo.</string>
+    <string name="sensitivity_advice_limitations">Indicazioni informative. Nessuna impostazione viene cambiata automaticamente. Prova il dispositivo in sicurezza: falsi allarmi e mancati rilevamenti restano possibili.</string>
+</resources>
