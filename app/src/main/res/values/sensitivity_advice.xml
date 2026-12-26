@@ -7,4 +7,6 @@
     <string name="sensitivity_advice_no_profile">No usable saved calibration for this mode. Calibrate safely while disarmed before evaluating sensitivity.</string>
     <string name="sensitivity_advice_saved_profile">A saved calibration is available. It does not establish detection reliability on this device.</string>
     <string name="sensitivity_advice_limitations">This is guidance only. No setting is changed automatically. Test on your device in a safe environment; false alarms and missed detections remain possible.</string>
+    <string name="calibration_disarmed_only">Calibration is available only when protection is disarmed and no calibration is running.</string>
+    <string name="calibration_state_unavailable">Could not verify protection state. Calibration was not started.</string>
 </resources>

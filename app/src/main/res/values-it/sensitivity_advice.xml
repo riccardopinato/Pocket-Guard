@@ -7,4 +7,6 @@
     <string name="sensitivity_advice_no_profile">Nessuna calibrazione salvata utilizzabile per questa modalità. Calibra in sicurezza ad allarme disattivato prima di valutare la sensibilità.</string>
     <string name="sensitivity_advice_saved_profile">È disponibile una calibrazione salvata. Non dimostra l’affidabilità del rilevamento su questo dispositivo.</string>
     <string name="sensitivity_advice_limitations">Indicazioni informative. Nessuna impostazione viene cambiata automaticamente. Prova il dispositivo in sicurezza: falsi allarmi e mancati rilevamenti restano possibili.</string>
+    <string name="calibration_disarmed_only">La calibrazione è disponibile solo a protezione disattivata e quando non è già in corso.</string>
+    <string name="calibration_state_unavailable">Impossibile verificare lo stato della protezione. Calibrazione non avviata.</string>
 </resources>
