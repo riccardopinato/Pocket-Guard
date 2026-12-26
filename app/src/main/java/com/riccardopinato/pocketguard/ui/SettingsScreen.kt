@@ -15,6 +15,11 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
+import androidx.compose.ui.res.stringResource
+import com.riccardopinato.pocketguard.R
+import com.riccardopinato.pocketguard.model.CalibrationProfile
+import com.riccardopinato.pocketguard.model.SensitivityAdvice
+import com.riccardopinato.pocketguard.model.SensitivityEvidence
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +41,7 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     settings: GuardSettings,
     capabilities: SensorCapabilities,
+    calibration: CalibrationProfile?,
     isPro: Boolean,
     onMode: (GuardMode) -> Unit,
     onJourney: (JourneyDuration) -> Unit,
@@ -136,6 +142,30 @@ fun SettingsScreen(
                 enabled = { it != PocketSensitivity.HIGH || isPro },
                 onSelected = onSensitivity,
                 onLocked = onPro
+            )
+
+            val evidence = SensitivityAdvice.evidence(settings.mode, capabilities, calibration)
+            Text(
+                stringResource(when (settings.sensitivity) {
+                    PocketSensitivity.LOW -> R.string.sensitivity_advice_low
+                    PocketSensitivity.NORMAL -> R.string.sensitivity_advice_normal
+                    PocketSensitivity.HIGH -> R.string.sensitivity_advice_high
+                }),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                stringResource(when (evidence) {
+                    SensitivityEvidence.REQUIRED_SENSORS_UNAVAILABLE -> R.string.sensitivity_advice_unsupported
+                    SensitivityEvidence.CALIBRATION_UNAVAILABLE -> R.string.sensitivity_advice_no_profile
+                    SensitivityEvidence.SAVED_PROFILE -> R.string.sensitivity_advice_saved_profile
+                }),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                stringResource(R.string.sensitivity_advice_limitations),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             ChoiceRow(
