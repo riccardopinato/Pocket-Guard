@@ -21,10 +21,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.riccardopinato.pocketguard.R
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.riccardopinato.pocketguard.model.CalibrationAdmission
 import com.riccardopinato.pocketguard.model.CalibrationProfile
 import com.riccardopinato.pocketguard.model.GuardMode
 import com.riccardopinato.pocketguard.model.GuardSettings
@@ -138,7 +141,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(58.dp),
-                enabled = compatible && hasPin,
+                enabled = compatible && hasPin && state == GuardState.DISARMED,
                 onClick = onStart,
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -156,7 +159,7 @@ fun HomeScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FilledTonalButton(
                 modifier = Modifier.weight(1f),
-                enabled = compatible,
+                enabled = compatible && CalibrationAdmission.canRequest(armed, state),
                 onClick = onCalibrate,
                 shape = RoundedCornerShape(18.dp)
             ) { Text("Calibra") }
@@ -165,6 +168,13 @@ fun HomeScreen(
                 onClick = onDiagnostics,
                 shape = RoundedCornerShape(18.dp)
             ) { Text("Diagnostica") }
+        }
+
+        if (!CalibrationAdmission.canRequest(armed, state)) {
+            Text(
+                stringResource(R.string.calibration_disarmed_only),
+                style = MaterialTheme.typography.bodySmall
+            )
         }
 
         if (!hasPin) {

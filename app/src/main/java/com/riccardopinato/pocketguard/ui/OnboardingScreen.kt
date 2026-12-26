@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.riccardopinato.pocketguard.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -36,6 +38,7 @@ fun OnboardingScreen(
     mode: GuardMode,
     hasPin: Boolean,
     calibration: CalibrationProfile?,
+    calibrationAllowed: Boolean,
     onMode: (GuardMode) -> Unit,
     onSetPin: (String, String, (Boolean) -> Unit) -> Unit,
     onCalibrate: () -> Unit,
@@ -210,8 +213,12 @@ fun OnboardingScreen(
                         if (calibration == null) {
                             OutlinedButton(
                                 modifier = Modifier.fillMaxWidth(),
+                                enabled = calibrationAllowed,
                                 onClick = onCalibrate
                             ) { Text("Calibra adesso") }
+                            if (!calibrationAllowed) {
+                                Text(stringResource(R.string.calibration_disarmed_only))
+                            }
                         } else {
                             Text("Profilo di calibrazione già disponibile.")
                         }

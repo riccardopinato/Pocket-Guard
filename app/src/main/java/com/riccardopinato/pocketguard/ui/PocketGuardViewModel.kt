@@ -128,6 +128,7 @@ class PocketGuardViewModel(
     }
 
     fun startCalibration() {
+        if (!CalibrationAdmission.canRequest(isArmed.value, guardState.value)) return
         val intent =
             Intent(appContext, PocketGuardService::class.java).apply {
                 action = PocketGuardService.ACTION_CALIBRATE
