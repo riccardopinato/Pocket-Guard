@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.riccardopinato.pocketguard.model.CalibrationAdmission
 import com.riccardopinato.pocketguard.model.GuardState
 import com.riccardopinato.pocketguard.security.BiometricDisarmHelper
 
@@ -60,6 +61,7 @@ fun PocketGuardApp(
             mode = settings.mode,
             hasPin = hasPin,
             calibration = calibration,
+            calibrationAllowed = CalibrationAdmission.canRequest(armed, state),
             onMode = viewModel::setMode,
             onSetPin = viewModel::setPin,
             onCalibrate = viewModel::startCalibration,

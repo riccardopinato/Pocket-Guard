@@ -8,9 +8,11 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.widget.Toast
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.riccardopinato.pocketguard.PocketGuardApplication
+import com.riccardopinato.pocketguard.R
 import com.riccardopinato.pocketguard.alarm.AlarmController
 import com.riccardopinato.pocketguard.billing.CommercialAccess
 import com.riccardopinato.pocketguard.billing.PlanPolicy
@@ -44,7 +46,9 @@ class PocketGuardService : Service() {
     private var activationJob: Job? = null
     private var ownerCheckJob: Job? = null
     private var journeyJob: Job? = null
+    private var calibrationRequestJob: Job? = null
     private var calibrationJob: Job? = null
+    private val calibrationAdmission = CalibrationAdmission()
     private var calibrationCollector: CalibrationCollector? = null
 
     private var receiverRegistered = false
@@ -93,7 +97,12 @@ class PocketGuardService : Service() {
     }
 
     private fun startProtection() {
+        calibrationAdmission.recordProtectionRequest()
         cancelJobs()
+        if (calibrationCollector != null) {
+            calibrationCollector = null
+            sensors.stop()
+        }
         startForegroundNow(GuardState.ARMING)
 
         scope.launch {
@@ -146,10 +155,47 @@ class PocketGuardService : Service() {
     }
 
     private fun startCalibration(mode: GuardMode) {
-        cancelJobs()
+        // Never cancel an active activation, owner check, journey or alarm.
+        if (calibrationAdmission.protectionRequested ||
+            calibrationRequestJob?.isActive == true || calibrationJob?.isActive == true
+        ) {
+            reportCalibrationUnavailable(R.string.calibration_disarmed_only)
+            return
+        }
+
+        // The command can arrive in a newly created foreground service after
+        // process loss. Fulfil the foreground deadline before reading storage.
         startForegroundNow(GuardState.CALIBRATING)
 
-        scope.launch {
+        calibrationRequestJob = scope.launch {
+            val persistedArmed = try {
+                settingsRepository.isArmedFlow.first()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            when (calibrationAdmission.afterPersistedRead(persistedArmed)) {
+                CalibrationAdmission.Decision.REJECT_ACTIVE -> {
+                    reportCalibrationUnavailable(R.string.calibration_disarmed_only)
+                    return@launch
+                }
+                CalibrationAdmission.Decision.REJECT_UNVERIFIED -> {
+                    // No live protection was started in this instance. Never
+                    // change the unknown persisted state or claim calibration.
+                    reportCalibrationUnavailable(R.string.calibration_state_unavailable)
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                    return@launch
+                }
+                CalibrationAdmission.Decision.RESTORE_PROTECTION -> {
+                    // Reuse the existing restoration path, not disarm.
+                    reportCalibrationUnavailable(R.string.calibration_disarmed_only)
+                    startProtection()
+                    return@launch
+                }
+                CalibrationAdmission.Decision.CALIBRATE -> Unit
+            }
             if (!sensors.capabilities.canRun(mode)) {
                 historyRepository.add(
                     "CALIBRATION_ERROR",
@@ -188,6 +234,11 @@ class PocketGuardService : Service() {
                 stopSelf()
             }
         }
+    }
+
+    private fun reportCalibrationUnavailable(messageId: Int) {
+        // Presentation failure must not interfere with the protection fence.
+        runCatching { Toast.makeText(this, messageId, Toast.LENGTH_SHORT).show() }
     }
 
     private fun handleSnapshot(snapshot: SensorSnapshot) {
@@ -476,11 +527,13 @@ class PocketGuardService : Service() {
         activationJob?.cancel()
         ownerCheckJob?.cancel()
         journeyJob?.cancel()
+        calibrationRequestJob?.cancel()
         calibrationJob?.cancel()
 
         activationJob = null
         ownerCheckJob = null
         journeyJob = null
+        calibrationRequestJob = null
         calibrationJob = null
     }
 
