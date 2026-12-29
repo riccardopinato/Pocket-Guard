@@ -55,6 +55,7 @@ fun HomeScreen(
     onAuthenticatedDisarm: () -> Unit
 ) {
     val compatible = capabilities.canRun(settings.mode)
+    val canCalibrate = compatible && CalibrationAdmission.canRequest(armed, state)
 
     Column(
         modifier = Modifier
@@ -159,7 +160,7 @@ fun HomeScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FilledTonalButton(
                 modifier = Modifier.weight(1f),
-                enabled = compatible && CalibrationAdmission.canRequest(armed, state),
+                enabled = canCalibrate,
                 onClick = onCalibrate,
                 shape = RoundedCornerShape(18.dp)
             ) { Text("Calibra") }
@@ -190,13 +191,13 @@ fun HomeScreen(
             )
         }
 
-        if (calibration == null) {
+        if (calibration == null && canCalibrate) {
             QuickActionCard(
                 title = "Calibrazione consigliata",
                 text = if (settings.mode == GuardMode.POCKET) {
-                    "Metti il telefono nella tasca reale che usi di solito."
+                    "A protezione disattivata, metti il telefono nella tasca reale che usi di solito."
                 } else {
-                    "Metti il telefono nella borsa reale che usi di solito."
+                    "A protezione disattivata, metti il telefono nella borsa reale che usi di solito."
                 },
                 accent = listOf(
                     MaterialTheme.colorScheme.primaryContainer,
@@ -287,7 +288,7 @@ private fun subtitleFor(state: GuardState): String =
     when (state) {
         GuardState.DISARMED -> "Pockara è pronto, ma non sta monitorando il telefono."
         GuardState.ARMING -> "Hai ancora qualche secondo per riporre il telefono."
-        GuardState.CALIBRATING -> "Mantieni il telefono nella posizione reale di utilizzo."
+        GuardState.CALIBRATING -> "Calibrazione dei sensori a protezione disattivata. Mantieni il telefono nella posizione reale di utilizzo."
         GuardState.WAITING_FOR_POCKET -> "Sto aspettando una condizione stabile di tasca o borsa."
         GuardState.POCKET_CONFIRMED -> "La protezione smart è attiva e sta monitorando l'estrazione."
         GuardState.REMOVAL_SUSPECTED -> "Sono stati rilevati più segnali compatibili con un'estrazione."
