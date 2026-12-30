@@ -37,6 +37,11 @@ class AlarmController(
         }
     }
 
+    // A real alarm has no test timer: only cancel an actual running test.
+    fun cancelTest() {
+        if (testStopJob != null) stop()
+    }
+
     fun stop() {
         testStopJob?.cancel()
         testStopJob = null
