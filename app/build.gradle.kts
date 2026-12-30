@@ -22,7 +22,7 @@ android {
         applicationId = "com.riccardopinato.pocketguard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         versionName = "0.5.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
