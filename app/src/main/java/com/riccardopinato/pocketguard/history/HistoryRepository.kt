@@ -1,14 +1,13 @@
 package com.riccardopinato.pocketguard.history
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 private val Context.historyDataStore by preferencesDataStore(
     name = "pocket_guard_history"
@@ -20,40 +19,36 @@ data class GuardHistoryEvent(
     val detail: String
 )
 
-class HistoryRepository(
-    private val context: Context
+class HistoryRepository internal constructor(
+    private val dataStore: DataStore<Preferences>
 ) {
-    private val mutex = Mutex()
+    constructor(context: Context) : this(context.historyDataStore)
+
     private val key = stringPreferencesKey("events")
 
     val eventsFlow: Flow<List<GuardHistoryEvent>> =
-        context.historyDataStore.data.map {
+        dataStore.data.map {
             decode(it[key].orEmpty())
         }
 
     suspend fun add(type: String, detail: String) {
-        mutex.withLock {
-            val current =
-                decode(context.historyDataStore.data.first()[key].orEmpty())
-                    .toMutableList()
-
-            current.add(
-                0,
-                GuardHistoryEvent(
-                    System.currentTimeMillis(),
-                    sanitize(type),
-                    sanitize(detail)
-                )
-            )
-
-            context.historyDataStore.edit {
-                it[key] = encode(current.take(MAX_EVENTS))
-            }
+        val event = GuardHistoryEvent(
+            System.currentTimeMillis(),
+            sanitize(type),
+            sanitize(detail)
+        )
+        // Read and append in the same serialized DataStore transaction.
+        // A clear committed before this edit must not be overwritten by a
+        // previously read history snapshot.
+        dataStore.edit { preferences ->
+            val current = decode(preferences[key].orEmpty()).toMutableList()
+            current.add(0, event)
+            preferences[key] = encode(current.take(MAX_EVENTS))
         }
     }
 
     suspend fun clear() {
-        context.historyDataStore.edit { it.remove(key) }
+        dataStore.edit { it.remove(key) }
     }
 
     private fun encode(events: List<GuardHistoryEvent>): String =

@@ -46,6 +46,7 @@ class PocketGuardService : Service() {
     private var activationJob: Job? = null
     private var ownerCheckJob: Job? = null
     private var journeyJob: Job? = null
+    private var alarmTestRequestJob: Job? = null
     private var calibrationRequestJob: Job? = null
     private var calibrationJob: Job? = null
     private val calibrationAdmission = CalibrationAdmission()
@@ -89,7 +90,7 @@ class PocketGuardService : Service() {
             ACTION_STOP -> stopProtection("Stopped by authenticated UI")
             ACTION_OWNER_VERIFIED ->
                 ownerVerified("Authenticated in app")
-            ACTION_TEST_ALARM -> testAlarm()
+            ACTION_TEST_ALARM -> testAlarm(startId)
             null -> restoreIfNeeded()
         }
 
@@ -99,6 +100,7 @@ class PocketGuardService : Service() {
     private fun startProtection() {
         calibrationAdmission.recordProtectionRequest()
         cancelJobs()
+        alarm.cancelTest()
         if (calibrationCollector != null) {
             calibrationCollector = null
             sensors.stop()
@@ -376,8 +378,16 @@ class PocketGuardService : Service() {
         }
     }
 
-    private fun testAlarm() {
-        scope.launch {
+    private fun testAlarm(startId: Int) {
+        alarmTestRequestJob?.cancel()
+        alarmTestRequestJob = scope.launch {
+            if (calibrationAdmission.protectionRequested) {
+                historyRepository.add(
+                    "TEST_SKIPPED",
+                    "Cannot test while protection is starting"
+                )
+                return@launch
+            }
             val currentSettings =
                 PlanPolicy.effectiveSettings(
                     source = settingsRepository.settingsFlow.first(),
@@ -385,7 +395,7 @@ class PocketGuardService : Service() {
                 )
             val armed = settingsRepository.isArmedFlow.first()
 
-            if (armed) {
+            if (!AlarmTestAdmission.canStart(armed, calibrationAdmission.protectionRequested)) {
                 historyRepository.add(
                     "TEST_SKIPPED",
                     "Cannot test while protection is armed"
@@ -397,7 +407,9 @@ class PocketGuardService : Service() {
                 settings = currentSettings,
                 durationMs = 3_000L,
                 onFinished = {
-                    stopSelf()
+                    AlarmTestAdmission.finish(startId, calibrationAdmission.protectionRequested) {
+                        stopSelf(it)
+                    }
                 }
             )
 
@@ -527,12 +539,14 @@ class PocketGuardService : Service() {
         activationJob?.cancel()
         ownerCheckJob?.cancel()
         journeyJob?.cancel()
+        alarmTestRequestJob?.cancel()
         calibrationRequestJob?.cancel()
         calibrationJob?.cancel()
 
         activationJob = null
         ownerCheckJob = null
         journeyJob = null
+        alarmTestRequestJob = null
         calibrationRequestJob = null
         calibrationJob = null
     }
