@@ -17,17 +17,14 @@ class PinSecurityManager(
     suspend fun setPin(pin: String): Boolean {
         if (!PIN_REGEX.matches(pin)) return false
 
-        val salt = ByteArray(16).also {
-            SecureRandom().nextBytes(it)
+        return repository.createPinIfAbsent {
+            val salt = ByteArray(16).also {
+                SecureRandom().nextBytes(it)
+            }
+            val verifier = buildVerifier(pin, salt)
+            Base64.encodeToString(salt, Base64.NO_WRAP) to
+                Base64.encodeToString(verifier, Base64.NO_WRAP)
         }
-
-        val verifier = buildVerifier(pin, salt)
-
-        repository.savePin(
-            Base64.encodeToString(salt, Base64.NO_WRAP),
-            Base64.encodeToString(verifier, Base64.NO_WRAP)
-        )
-        return true
     }
 
     suspend fun verify(pin: String): Boolean {

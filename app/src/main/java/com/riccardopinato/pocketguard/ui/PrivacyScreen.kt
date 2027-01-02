@@ -35,7 +35,7 @@ fun PrivacyScreen(
         )
         PrivacySection(
             "PIN e cronologia",
-            "PIN, impostazioni, calibrazione e cronologia restano memorizzati localmente sul telefono. Il PIN non viene salvato in chiaro."
+            "PIN, impostazioni, calibrazione e cronologia sono memorizzati sul dispositivo. Il PIN non viene salvato in chiaro. La cronologia conserva al massimo 100 eventi e può essere cancellata dalla schermata Cronologia."
         )
         PrivacySection(
             "Fotocamera",
@@ -43,7 +43,7 @@ fun PrivacyScreen(
         )
         PrivacySection(
             "Acquisti",
-            "Gli acquisti Pro sono gestiti da Google Play. Pockara riceve solo lo stato necessario a sbloccare le funzioni acquistate e non riceve i dati completi della carta."
+            "Google Play gestisce gli acquisti Pro. Pockara verifica disponibilità e acquisti anche all'avvio, elabora le informazioni di acquisto necessarie e conferma gli acquisti tramite Google Play. Conserva localmente lo stato Pro; non riceve i dati completi della carta."
         )
         PrivacySection(
             "Pubblicità e tracking",
@@ -51,7 +51,7 @@ fun PrivacyScreen(
         )
         PrivacySection(
             "Backup",
-            "Le normali impostazioni possono essere incluse nel backup Android. PIN, stato runtime e dati sensibili del disarmo non vengono inclusi nel backup configurato dall'app."
+            "Le impostazioni, inclusi i profili di calibrazione, possono essere incluse nel backup Android e nel trasferimento tra dispositivi. Le regole configurate non includono il PIN, la cronologia o lo stato della protezione. Cancellare i dati locali non garantisce la rimozione delle copie gestite da Android o dei record di acquisto Google Play."
         )
         PrivacySection(
             "Limiti del servizio",

@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
+import java.security.GeneralSecurityException
+import java.security.ProviderException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PocketGuardViewModel(
@@ -175,9 +178,19 @@ class PocketGuardViewModel(
         onResult: (Boolean) -> Unit
     ) {
         viewModelScope.launch {
-            val ok =
-                pin == confirmation &&
+            val ok = if (pin != confirmation) {
+                false
+            } else {
+                try {
                     pinManager.setPin(pin)
+                } catch (_: IOException) {
+                    false
+                } catch (_: GeneralSecurityException) {
+                    false
+                } catch (_: ProviderException) {
+                    false
+                }
+            }
             onResult(ok)
         }
     }

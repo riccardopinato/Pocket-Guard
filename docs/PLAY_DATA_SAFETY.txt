@@ -15,10 +15,10 @@ Developer-collected data:
 - Sensor readings are processed locally.
 - Local PIN material remains on device.
 - Local event history remains on device.
-- Calibration remains on device.
+- Calibration profiles are stored locally in the settings file, which the app's rules include in Android cloud backup and device transfer.
 
 Third-party platform processing:
-- Google Play Billing processes purchase transactions and returns purchase/entitlement state to the app.
+- Google Play Billing connects on startup, queries products and purchases, and processes purchase acknowledgement tokens. The app persists a local ownership flag. Final SDK/version data practices remain to be verified.
 - Google Play and Android may independently process distribution, licensing, diagnostics or platform data under Google's policies.
 
 DATA SAFETY WORKING ANSWERS
@@ -33,8 +33,8 @@ Is data encrypted in transit?
 
 Can users request deletion?
 - There is no Pockara online account.
-- Local data can be deleted by clearing app storage or uninstalling.
-- Local history can be cleared inside the app.
+- Local app data can be removed by clearing app storage or uninstalling. This does not guarantee removal of Android-managed backup copies or Google Play purchase records.
+- Local history can be cleared inside the app and retains at most 100 events. Older events are dropped as new events are appended.
 - Google Play purchase records are controlled by Google.
 
 Advertising:
