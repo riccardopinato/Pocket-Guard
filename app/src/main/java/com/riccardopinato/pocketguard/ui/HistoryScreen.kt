@@ -36,7 +36,7 @@ fun HistoryScreen(
             HeroCard(
                 "Cronologia protezione",
                 if (isPro) {
-                    "Cronologia completa degli eventi locali."
+                    "Tutti gli eventi locali conservati (fino a 100)."
                 } else {
                     "Il piano Free mostra gli ultimi $FREE_HISTORY_LIMIT eventi."
                 },
@@ -51,8 +51,8 @@ fun HistoryScreen(
         if (!isPro) {
             item {
                 SectionCard(
-                    title = "Cronologia completa • Pro",
-                    subtitle = "Sblocca tutti gli eventi per analizzare meglio falsi allarmi e sessioni reali."
+                    title = "Tutti gli eventi conservati • Pro",
+                    subtitle = "Visualizza fino a 100 eventi locali per analizzare meglio falsi allarmi e sessioni reali."
                 ) {
                     Button(
                         modifier = Modifier.fillMaxWidth(),

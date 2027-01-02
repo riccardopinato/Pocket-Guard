@@ -42,7 +42,13 @@ fun SecurityScreen(
                 PinField(confirm, { confirm = it.filter(Char::isDigit).take(6) }, "Conferma PIN")
                 Button(modifier = Modifier.fillMaxWidth(), onClick = {
                     onSetPin(pin, confirm) { ok ->
-                        message = if (ok) "PIN salvato." else "PIN non valido o conferma diversa."
+                        pin = ""
+                        confirm = ""
+                        if (ok) {
+                            message = "PIN salvato."
+                        } else {
+                            message = "PIN non salvato. Controlla le cifre e la conferma. I dati PIN già presenti non vengono sostituiti."
+                        }
                     }
                 }) { Text("Salva PIN") }
             } else {

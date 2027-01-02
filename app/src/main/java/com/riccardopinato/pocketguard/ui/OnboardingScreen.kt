@@ -45,8 +45,9 @@ fun OnboardingScreen(
     onComplete: () -> Unit
 ) {
     var step by rememberSaveable { mutableIntStateOf(0) }
-    var pin by rememberSaveable { mutableStateOf("") }
-    var confirm by rememberSaveable { mutableStateOf("") }
+    // Keep typed secrets in transient composition memory, not saved state.
+    var pin by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
     var pinMessage by remember { mutableStateOf("") }
 
     PocketGuardBackground {
@@ -164,7 +165,13 @@ fun OnboardingScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
                                     onSetPin(pin, confirm) { ok ->
-                                        pinMessage = if (ok) "PIN salvato." else "Controlla PIN e conferma."
+                                        pin = ""
+                                        confirm = ""
+                                        if (ok) {
+                                            pinMessage = "PIN salvato."
+                                        } else {
+                                            pinMessage = "PIN non salvato. Controlla le cifre e la conferma. I dati PIN già presenti non vengono sostituiti."
+                                        }
                                     }
                                 }
                             ) { Text("Salva PIN") }
