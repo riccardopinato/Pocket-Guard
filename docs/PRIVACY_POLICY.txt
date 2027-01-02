@@ -36,7 +36,7 @@ Pockara does not receive or store fingerprint, face or other biometric templates
 
 6. Google Play purchases
 Pockara Pro purchases are processed by Google Play Billing.
-Pockara receives purchase state and entitlement information required to unlock paid features.
+Pockara connects to Google Play Billing on startup to query products and purchases. It receives purchase and entitlement information and uses purchase tokens to acknowledge purchases when required. An ownership flag is stored locally.
 Pockara does not receive full payment-card details.
 Google processes purchase information according to Google's own policies.
 
@@ -51,11 +51,11 @@ The developer does not intentionally share local sensor data, PIN material, cali
 Google Play processes purchase and app-distribution information independently as the platform provider.
 
 9. Backup
-Pockara allows Android backup only for ordinary app settings included by the app's backup configuration.
+Pockara configures Android cloud backup and device transfer to include its settings file, which also contains calibration profiles.
 Security PIN material, runtime protection state and local history are not intentionally included in the configured backup scope.
 
 10. Retention and deletion
-Local app data remains on the device until the user clears app storage, deletes the relevant data in the app where supported, or uninstalls the app.
+Local event history retains up to 100 events; older events are discarded as new ones are added. Users can clear the local history in the app. Other local app data may be removed by clearing app storage, deleting relevant data where supported, or uninstalling the app. These actions do not guarantee removal of Android-managed backup copies or Google Play purchase records.
 Pockara does not maintain a proprietary server-side user account or server database for this data.
 Google Play purchase records are retained by Google according to Google's policies.
 
